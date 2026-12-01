@@ -75,7 +75,7 @@ class SearchableWaitTest {
 
 
   @Test
-  void returnsAtOnceWhenEverythingIsAlreadySearchable() throws Exception {
+  void returnsAtOnceWhenEverythingIsAlreadySearchable() {
     assertTrue(wait(ids -> Collections.emptySet(), 10_000).await(IDS));
 
     assertEquals(0, pauses.get());
@@ -83,7 +83,7 @@ class SearchableWaitTest {
 
 
   @Test
-  void returnsAtOnceWhenNothingWasWritten() throws Exception {
+  void returnsAtOnceWhenNothingWasWritten() {
     assertTrue(wait(ids -> {
       throw new IOException("must not search");
     }, 10_000).await(Collections.emptyList()));
@@ -91,7 +91,7 @@ class SearchableWaitTest {
 
 
   @Test
-  void waitsUntilTheDocumentsAppear() throws Exception {
+  void waitsUntilTheDocumentsAppear() {
     AtomicInteger searches = new AtomicInteger();
 
     boolean found = wait(ids -> searches.incrementAndGet() < 3 ? new HashSet<>(ids) : Collections.emptySet(), 10_000)
@@ -104,7 +104,7 @@ class SearchableWaitTest {
 
 
   @Test
-  void givesUpAfterTheTimeout() throws Exception {
+  void givesUpAfterTheTimeout() {
     Set<String> missing = new HashSet<>(Arrays.asList("b::1.0"));
 
     assertFalse(wait(ids -> missing, 3000).await(IDS));
@@ -114,7 +114,7 @@ class SearchableWaitTest {
 
 
   @Test
-  void keepsTryingWhenTheRegistryIsBrieflyUnavailable() throws Exception {
+  void keepsTryingWhenTheRegistryIsBrieflyUnavailable() {
     AtomicInteger searches = new AtomicInteger();
 
     boolean found = wait(ids -> {
@@ -152,7 +152,7 @@ class SearchableWaitTest {
 
 
   @Test
-  void stopsWhenInterrupted() throws Exception {
+  void stopsWhenInterrupted() {
     SearchableWait wait = new SearchableWait(ids -> new HashSet<>(ids), 10_000, 1000, millis -> {
       throw new InterruptedException();
     });

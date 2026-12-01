@@ -41,7 +41,7 @@ import gov.nasa.pds.registry.common.util.xml.XmlNamespaces;
  */
 public class BundleProcessor extends BaseProcessor
 {
-    private BundleMetadataExtractor bundleExtractor;
+    private final BundleMetadataExtractor bundleExtractor;
     
     private int bundleCount;
     private BundleType bundleCfg;
@@ -53,13 +53,13 @@ public class BundleProcessor extends BaseProcessor
     /**
      * Constructor
      * @param config Harvest configuration parameters
-     * @param archive_status archive status of the products
+     * @param archiveStatus archive status of the products
      * @param aggregates queue for the bundles, which are written after all products
      * @throws Exception Generic exception
      */
-    public BundleProcessor(HarvestConfigurationType config, String archive_status, DeferredAggregates aggregates) throws Exception
+    public BundleProcessor(HarvestConfigurationType config, String archiveStatus, DeferredAggregates aggregates) throws Exception
     {
-        super(config, archive_status);
+        super(config, archiveStatus);
         this.aggregates = aggregates;
 
         bundleExtractor = new BundleMetadataExtractor();

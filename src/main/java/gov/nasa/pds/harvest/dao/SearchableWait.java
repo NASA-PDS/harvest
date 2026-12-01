@@ -85,17 +85,18 @@ public class SearchableWait {
 
     // Monotonic deadline: time spent in lookups counts against the timeout
     final long deadline = clock.getAsLong() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
+    try {
+      return poll(ids, deadline);
+    } catch (InvalidPDS4ProductException ex) {
+      log.warn("Cannot check if written products are searchable: " + ex.getMessage());
+      return false;
+    }
+  }
+
+
+  private boolean poll(Collection<String> ids, long deadline) throws InvalidPDS4ProductException {
     while (true) {
-      Set<String> missing = null;
-      try {
-        missing = lookup.nonExistingIds(ids);
-      } catch (IOException ex) {
-        // The registry may be briefly unreachable. Try again until the timeout.
-        log.warn("Could not check if written products are searchable: " + ex.getMessage());
-      } catch (InvalidPDS4ProductException ex) {
-        log.warn("Cannot check if written products are searchable: " + ex.getMessage());
-        return false;
-      }
+      Set<String> missing = findMissing(ids);
       if (missing != null && missing.isEmpty()) return true;
 
       long remainingMillis = remainingMillis(deadline);
@@ -103,16 +104,39 @@ public class SearchableWait {
 
       log.info("Waiting for written products to become searchable ("
           + (missing == null ? "?" : missing.size()) + " of " + ids.size() + " not yet found)");
-      try {
-        // Never sleep past the deadline
-        pause.sleep(Math.min(pollMillis, remainingMillis));
-      } catch (InterruptedException ex) {
-        Thread.currentThread().interrupt();
-        return false;
-      }
+      // Never sleep past the deadline
+      if (!sleep(Math.min(pollMillis, remainingMillis))) return false;
 
       // Do not start another lookup once the budget is used up
       if (remainingMillis(deadline) <= 0) return timedOut(missing, ids);
+    }
+  }
+
+
+  /**
+   * @return the ids not found yet, or null if the registry could not be reached
+   */
+  private Set<String> findMissing(Collection<String> ids) throws InvalidPDS4ProductException {
+    try {
+      return lookup.nonExistingIds(ids);
+    } catch (IOException ex) {
+      // The registry may be briefly unreachable. Try again until the timeout.
+      log.warn("Could not check if written products are searchable: " + ex.getMessage());
+      return null;
+    }
+  }
+
+
+  /**
+   * @return false if the thread was interrupted
+   */
+  private boolean sleep(long millis) {
+    try {
+      pause.sleep(millis);
+      return true;
+    } catch (InterruptedException ex) {
+      Thread.currentThread().interrupt();
+      return false;
     }
   }
 

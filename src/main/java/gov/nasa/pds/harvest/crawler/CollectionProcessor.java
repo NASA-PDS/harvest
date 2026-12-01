@@ -42,10 +42,10 @@ import gov.nasa.pds.registry.common.util.xml.XmlNamespaces;
  */
 public class CollectionProcessor extends BaseProcessor
 {
-    private CollectionInventoryProcessor invProc;
-    private CollectionInventoryWriter invWriter;
+    private final CollectionInventoryProcessor invProc;
+    private final CollectionInventoryWriter invWriter;
     
-    private CollectionMetadataExtractor collectionExtractor;
+    private final CollectionMetadataExtractor collectionExtractor;
     
     private int collectionCount;
     
@@ -56,13 +56,13 @@ public class CollectionProcessor extends BaseProcessor
     /**
      * Constructor.
      * @param config Harvest configuration parameters
-     * @param archive_status archive status of the products
+     * @param archiveStatus archive status of the products
      * @param aggregates queue for the collections, which are written after all products
      * @throws Exception Generic exception
      */
-    public CollectionProcessor(HarvestConfigurationType config, String archive_status, DeferredAggregates aggregates) throws Exception
+    public CollectionProcessor(HarvestConfigurationType config, String archiveStatus, DeferredAggregates aggregates) throws Exception
     {
-        super(config, archive_status);
+        super(config, archiveStatus);
         this.aggregates = aggregates;
         invWriter = RegistryManager.getInstance().getCollectionInventoryWriter();
         this.invProc = new CollectionInventoryProcessor(config.getReferences().isPrimaryOnly());

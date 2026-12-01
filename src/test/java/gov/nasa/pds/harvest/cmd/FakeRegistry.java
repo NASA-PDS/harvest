@@ -120,7 +120,9 @@ class FakeRegistry {
     }
 
     @Override
-    public void reconnect() {}
+    public void reconnect() {
+      // Nothing to reconnect: the fake registry is in memory
+    }
 
     @Override
     public ConnectionFactory setIndexName(String idxName) {

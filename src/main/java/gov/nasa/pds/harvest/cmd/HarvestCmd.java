@@ -35,7 +35,7 @@ import gov.nasa.pds.registry.common.util.ArchiveStatus;
  */
 public class HarvestCmd implements CliCommand
 {
-    private Logger log;
+    private final Logger log;
     private HarvestConfigurationType cfg;
     
     // Processors

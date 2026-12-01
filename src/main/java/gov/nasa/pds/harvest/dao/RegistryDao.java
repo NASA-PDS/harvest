@@ -19,9 +19,9 @@ import gov.nasa.pds.registry.common.RestClient;
  */
 public class RegistryDao
 {
-    private RestClient client;
-    private String indexName;
-    private boolean pretty;
+    private final RestClient client;
+    private final String indexName;
+    private final boolean pretty;
 
     /**
      * Constructor
@@ -52,9 +52,10 @@ public class RegistryDao
      * Check if product id (lidvid) exists in "registry" index in Elasticsearch.
      * @param id Product ID (lidvid)
      * @return true if product exists
-     * @throws Exception Generic exception
+     * @throws IOException if the registry cannot be reached
+     * @throws InvalidPDS4ProductException if the registry cannot answer the check
      */
-    public boolean idExists(String id) throws Exception
+    public boolean idExists(String id) throws IOException, InvalidPDS4ProductException
     {
         List<String> ids = new ArrayList<>(1);
         ids.add(id);

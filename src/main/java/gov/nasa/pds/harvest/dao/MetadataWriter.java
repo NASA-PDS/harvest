@@ -23,17 +23,17 @@ public class MetadataWriter implements Closeable, AggregatesLast.ProductWriter {
   private final static String WARN_SKIP_POST = " (LIDVID/LID already exists in registry database)";
   private final static int ES_DOC_BATCH_SIZE = 50;
   private final ConnectionFactory conFact;
-  private Logger log;
+  private final Logger log;
 
-  private RegistryDao registryDao;
-  private DataLoader loader;
-  private RegistryDocBatch docBatch;
-  private String jobId;
+  private final RegistryDao registryDao;
+  private final DataLoader loader;
+  private final RegistryDocBatch docBatch;
+  private final String jobId;
 
   private int totalRecords;
   private boolean overwriteExisting = false;
 
-  private Counter counter;
+  private final Counter counter;
 
   // LIDVIDs written by the most recent batch that wrote anything. Used to check that the
   // documents written so far can be found by a search.
