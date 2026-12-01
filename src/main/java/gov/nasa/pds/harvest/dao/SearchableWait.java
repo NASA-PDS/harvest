@@ -3,6 +3,8 @@ package gov.nasa.pds.harvest.dao;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.function.LongSupplier;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -43,6 +45,7 @@ public class SearchableWait {
   private final long timeoutMillis;
   private final long pollMillis;
   private final Pause pause;
+  private final LongSupplier clock;
 
 
   public SearchableWait(IdLookup lookup) {
@@ -51,11 +54,21 @@ public class SearchableWait {
 
 
   public SearchableWait(IdLookup lookup, long timeoutMillis, long pollMillis, Pause pause) {
+    this(lookup, timeoutMillis, pollMillis, pause, System::nanoTime);
+  }
+
+
+  /**
+   * @param clock monotonic clock in nanoseconds (as {@link System#nanoTime()})
+   */
+  public SearchableWait(IdLookup lookup, long timeoutMillis, long pollMillis, Pause pause,
+      LongSupplier clock) {
     if (pollMillis <= 0) throw new IllegalArgumentException("pollMillis must be > 0");
     this.lookup = lookup;
     this.timeoutMillis = timeoutMillis;
     this.pollMillis = pollMillis;
     this.pause = pause;
+    this.clock = clock;
   }
 
 
@@ -70,7 +83,8 @@ public class SearchableWait {
   public boolean await(Collection<String> ids) {
     if (ids == null || ids.isEmpty()) return true;
 
-    long waited = 0;
+    // Monotonic deadline: time spent in lookups counts against the timeout
+    final long deadline = clock.getAsLong() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
     while (true) {
       Set<String> missing = null;
       try {
@@ -84,22 +98,34 @@ public class SearchableWait {
       }
       if (missing != null && missing.isEmpty()) return true;
 
-      if (waited >= timeoutMillis) {
-        log.warn("Still waiting for " + (missing == null ? "unknown number of" : missing.size())
-            + " of " + ids.size() + " written product(s) to become searchable after "
-            + (timeoutMillis / 1000) + " s");
-        return false;
-      }
+      long remainingMillis = remainingMillis(deadline);
+      if (remainingMillis <= 0) return timedOut(missing, ids);
 
       log.info("Waiting for written products to become searchable ("
           + (missing == null ? "?" : missing.size()) + " of " + ids.size() + " not yet found)");
       try {
-        pause.sleep(pollMillis);
+        // Never sleep past the deadline
+        pause.sleep(Math.min(pollMillis, remainingMillis));
       } catch (InterruptedException ex) {
         Thread.currentThread().interrupt();
         return false;
       }
-      waited += pollMillis;
+
+      // Do not start another lookup once the budget is used up
+      if (remainingMillis(deadline) <= 0) return timedOut(missing, ids);
     }
+  }
+
+
+  private long remainingMillis(long deadline) {
+    return TimeUnit.NANOSECONDS.toMillis(deadline - clock.getAsLong());
+  }
+
+
+  private boolean timedOut(Set<String> missing, Collection<String> ids) {
+    log.warn("Still waiting for " + (missing == null ? "unknown number of" : missing.size())
+        + " of " + ids.size() + " written product(s) to become searchable after "
+        + (timeoutMillis / 1000) + " s");
+    return false;
   }
 }

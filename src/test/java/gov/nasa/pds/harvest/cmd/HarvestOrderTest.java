@@ -161,8 +161,8 @@ class HarvestOrderTest {
 
     harvest(false, config(files(manifest)));
 
-    // Bundle first, then the collection together with its refs
-    assertEquals(Arrays.asList("bundle " + BUNDLE, "refs " + COLLECTION, "collection " + COLLECTION),
+    // Bundle first, then the collection document, then its refs
+    assertEquals(Arrays.asList("bundle " + BUNDLE, "collection " + COLLECTION, "refs " + COLLECTION),
         registry.events.stream().filter(e -> !e.equals("searchable")).collect(java.util.stream.Collectors.toList()));
   }
 
@@ -190,8 +190,8 @@ class HarvestOrderTest {
     HarvestException failure = assertThrows(HarvestException.class, () -> harvest(false, config(files(manifest))));
 
     assertTrue(failure.getMessage().contains("1 file(s) failed to load"), failure.getMessage());
-    assertEquals(Arrays.asList("product " + P1, "bundle " + BUNDLE, "refs " + COLLECTION,
-        "collection " + COLLECTION), withoutSearchable());
+    assertEquals(Arrays.asList("product " + P1, "bundle " + BUNDLE, "collection " + COLLECTION,
+        "refs " + COLLECTION), withoutSearchable());
   }
 
 
@@ -240,12 +240,13 @@ class HarvestOrderTest {
     assertTrue(lastProduct < bundle, "products before the bundle: " + events);
     assertTrue(bundle < refs, "bundle before the collection refs: " + events);
     assertTrue(bundle < collection, "bundle before the collection: " + events);
+    assertTrue(collection < refs, "collection before its refs: " + events);
   }
 
 
   private List<String> sortedDocs() {
     List<String> docs = withoutSearchable();
-    Collections.sort(docs);
+    docs.sort(null);
     return docs;
   }
 

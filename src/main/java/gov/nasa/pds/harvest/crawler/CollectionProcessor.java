@@ -204,7 +204,10 @@ public class CollectionProcessor extends BaseProcessor
         
         // Save metadata
         save(meta, nsInfo);
-        
+
+        // The collection document is written before its product references
+        RegistryManager.getInstance().getRegistryWriter().flush();
+
         // Write product references
         writeInventoryRefs(file, doc, meta);
     }

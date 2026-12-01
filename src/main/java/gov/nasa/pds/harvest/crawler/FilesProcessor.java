@@ -98,7 +98,7 @@ public class FilesProcessor extends BaseProcessor
         Iterator<Path> it = stream.iterator();
 
         while(it.hasNext()) {
-          onFile(it.next().toFile(), true);
+          onFile(it.next().toFile());
         }
       }
     }
@@ -122,7 +122,7 @@ public class FilesProcessor extends BaseProcessor
             {
                 if(line.length() == 0 || line.startsWith("#")) continue;
                 File file = new File(line.trim());
-                onFile(file, true);
+                onFile(file);
             }
         }
         finally
@@ -135,11 +135,9 @@ public class FilesProcessor extends BaseProcessor
     /**
      * Process one file
      * @param file PDS label XML file
-     * @param deferAggregates if true, bundles and collections are queued to be written after all other
-     * products instead of being processed now
      * @throws Exception Generic exception
      */
-    private void onFile(File file, boolean deferAggregates) throws Exception
+    private void onFile(File file) throws Exception
     {
         Document doc = null;
         Counter counter = RegistryManager.getInstance().getCounter();
@@ -172,20 +170,17 @@ public class FilesProcessor extends BaseProcessor
         
         // Bundles and collections are written after all other products. Only the file is kept: 
         // the label (and the collection inventory) is read again when the aggregate is written.
-        if(deferAggregates)
+        if("Product_Bundle".equals(rootElement))
         {
-            if("Product_Bundle".equals(rootElement))
-            {
-                log.info("Deferring bundle until all other products are written: " + file.getAbsolutePath());
-                aggregates.deferBundle(() -> onFile(file, false));
-                return;
-            }
-            if("Product_Collection".equals(rootElement))
-            {
-                log.info("Deferring collection until all other products are written: " + file.getAbsolutePath());
-                aggregates.deferCollection(() -> onFile(file, false));
-                return;
-            }
+            log.info("Deferring bundle until all other products are written: " + file.getAbsolutePath());
+            aggregates.deferBundle(() -> writeDeferred(file));
+            return;
+        }
+        if("Product_Collection".equals(rootElement))
+        {
+            log.info("Deferring collection until all other products are written: " + file.getAbsolutePath());
+            aggregates.deferCollection(() -> writeDeferred(file));
+            return;
         }
         
         // Process metadata
@@ -201,6 +196,19 @@ public class FilesProcessor extends BaseProcessor
     }
 
     
+    /**
+     * Write a deferred bundle or collection. Unlike {@link #onFile(File)}, failures are not
+     * counted and swallowed: they propagate so that the remaining aggregates are not written.
+     * @param file PDS bundle or collection label file
+     * @throws Exception Generic exception
+     */
+    private void writeDeferred(File file) throws Exception
+    {
+        Document doc = XmlDomUtils.readXml(dbf, file);
+        processMetadata(file, doc);
+    }
+
+
     /**
      * Extract metadata from a label file
      * @param file PDS label file
@@ -278,8 +286,11 @@ public class FilesProcessor extends BaseProcessor
             }
         }
                 
+        // The collection document is written before its product references
+        mgr.getRegistryWriter().flush();
+
         CollectionInventoryWriter invWriter = mgr.getCollectionInventoryWriter();
-        
+
         for(String fileName: fileNames)
         {
             File invFile = new File(collectionFile.getParentFile(), fileName);
