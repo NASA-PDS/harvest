@@ -41,7 +41,7 @@ if [ -n "$JAVA_HOME" ]; then
 else
     $(java -version > /dev/null 2>&1)
     if [[ $? -ne 0 ]] ; then
-        echo "Java 1.8 or later is required to run Registry Manager."
+        echo "Java 21 or later is required to run Harvest."
         exit 1
     fi
     JAVA=java
