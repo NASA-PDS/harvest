@@ -30,7 +30,7 @@ mvn install
 mvn site:run  # then visit http://localhost:8080/
 ```
 
-**Requirements:** Java 11, Maven 3.x
+**Requirements:** Java 21, Maven 3.x
 
 ## Running Harvest
 
