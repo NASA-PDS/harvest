@@ -32,10 +32,8 @@ jobs:
 
         strategy:
             matrix:
-                # 👉 For the `harvest` repo, we only need to use JDK 11 for some reason. (In the branch
-                # workflow pre-template-rollout-summer-2021, there was no matrix strategy and JDK 11
-                # was "specifically specified".)
-                java-version: [17, 21]
+                # 👉 The software is built for Java 21 (the minimum), and also tested on the latest LTS.
+                java-version: [21, 25]
 
         steps:
             -
