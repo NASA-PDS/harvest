@@ -1,12 +1,16 @@
 # Changelog
 
-## [«unknown»](https://github.com/NASA-PDS/harvest/tree/«unknown») (2026-12-02)
+## [«unknown»](https://github.com/NASA-PDS/harvest/tree/«unknown») (2026-12-09)
 
 [Full Changelog](https://github.com/NASA-PDS/harvest/compare/v5.1.3...«unknown»)
 
 **Requirements:**
 
 - As a registry operator, I want Harvest to write bundles and collections after all products in a run, so that the sweepers see complete aggregates [\#350](https://github.com/NASA-PDS/harvest/issues/350)
+
+**Other closed issues:**
+
+- Upgrade to OpenJDK 21, Java 17 is EOL [\#344](https://github.com/NASA-PDS/harvest/issues/344)
 
 ## [v5.1.3](https://github.com/NASA-PDS/harvest/tree/v5.1.3) (2026-07-10)
 
